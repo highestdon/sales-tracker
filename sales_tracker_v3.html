@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Commission Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;font-size:14px;min-height:100vh}
+
+/* LOGIN */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:#fff;border-radius:16px;border:1px solid #e8e8e0;padding:32px 28px;width:100%;max-width:380px}
+.login-box .logo{font-size:22px;font-weight:700;margin-bottom:4px;color:#1a1a1a}
+.login-box .tagline{font-size:13px;color:#888;margin-bottom:24px}
+.login-mode-tabs{display:flex;gap:6px;margin-bottom:20px}
+.lmt{flex:1;padding:8px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;color:#666;font-weight:500;transition:all .15s}
+.lmt.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.lf{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.lf label{font-size:12px;color:#888;font-weight:500}
+.lf input,.lf select{border:1px solid #ddd;border-radius:8px;padding:10px 12px;font-size:14px;background:#fff;color:#1a1a1a;outline:none;transition:border .15s;width:100%}
+.lf input:focus,.lf select:focus{border-color:#1a1a1a}
+.login-btn{width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;transition:background .15s}
+.login-btn:hover{background:#333}
+.login-err{background:#ffebee;color:#c62828;border:1px solid #ef9a9a;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:10px;display:none}
+
+/* APP SHELL */
+.app{display:none;min-height:100vh;flex-direction:column}
+.app.on{display:flex}
+.header{background:#fff;border-bottom:1px solid #e8e8e0;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+.header-left h1{font-size:16px;font-weight:700;color:#1a1a1a}
+.header-left .who{font-size:12px;color:#888;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:8px}
+.role-badge{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.role-badge.manager{background:#e8eaf6;color:#3949ab}
+.role-badge.staff{background:#e8f5e9;color:#2e7d32}
+.logout-btn{padding:6px 13px;border:1px solid #ddd;border-radius:7px;background:#fff;font-size:12px;cursor:pointer;color:#666;font-weight:500}
+.logout-btn:hover{background:#f5f5f5}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:6px 13px;border:1px solid #ddd;border-radius:8px;background:transparent;font-size:13px;cursor:pointer;color:#666;transition:all .15s}
+.tab:hover{background:#f0f0ea}
+.tab.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.main{max-width:960px;margin:0 auto;padding:20px 16px;width:100%}
+.sec{display:none}.sec.on{display:block}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e8e8e0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card-title{font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.f{display:flex;flex-direction:column;gap:4px;flex:1;min-width:100px}
+.f label{font-size:11px;color:#888;font-weight:500}
+.f input,.f select{border:1px solid #ddd;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;color:#1a1a1a;width:100%;outline:none;transition:border .15s}
+.f input:focus,.f select:focus{border-color:#1a1a1a}
+.btn{padding:7px 15px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;color:#1a1a1a;white-space:nowrap;transition:all .15s;font-weight:500}
+.btn:hover{background:#f0f0ea;border-color:#bbb}
+.btn.primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn.primary:hover{background:#333}
+.btn.green{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
+.btn.green:hover{background:#c8e6c9}
+.btn.red{color:#c62828;border-color:#ef9a9a}
+.btn.red:hover{background:#ffebee}
+.btn.amber{color:#e65100;border-color:#ffcc80}
+.btn.amber:hover{background:#fff3e0}
+
+/* METRICS */
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.met{background:#fafaf7;border-radius:10px;padding:12px 14px;border:1px solid #e8e8e0}
+.met .ml{font-size:11px;color:#888;font-weight:600;margin-bottom:3px}
+.met .mv{font-size:20px;font-weight:700;color:#1a1a1a}
+.met .ms{font-size:11px;color:#aaa;margin-top:2px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;color:#888;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #e8e8e0;background:#fafaf7}
+td{padding:8px 10px;border-bottom:1px solid #f0f0ea;color:#1a1a1a;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf7}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.badge.hi{background:#e8f5e9;color:#2e7d32}
+.badge.lo{background:#f5f5f5;color:#777}
+.badge.paid{background:#e8f5e9;color:#2e7d32}
+.badge.unpaid{background:#fff8e1;color:#e65100}
+
+/* STAFF ITEMS */
+.si{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fafaf7;border-radius:10px;margin-bottom:7px;border:1px solid #efefea}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+
+/* MODALS */
+.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:14px;padding:22px;max-width:360px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:14px}
+
+/* LEADERBOARD */
+.lb-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0ea}
+.lb-item:last-child{border-bottom:none}
+.lb-rank{font-size:18px;font-weight:800;min-width:28px;color:#ccc}
+.lb-rank.gold{color:#f9a825}
+.lb-rank.silver{color:#9e9e9e}
+.lb-rank.bronze{color:#a1887f}
+.lb-bar-wrap{flex:1}
+.lb-name{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.lb-bar{height:7px;background:#e8eaf6;border-radius:4px;overflow:hidden}
+.lb-fill{height:100%;background:#3949ab;border-radius:4px;transition:width .5s}
+.lb-units{font-size:13px;font-weight:700;color:#3949ab;min-width:55px;text-align:right}
+.you-tag{font-size:10px;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:6px;vertical-align:middle}
+
+/* PROGRESS */
+.progress-bar{height:8px;background:#f0f0ea;border-radius:4px;overflow:hidden;margin-top:4px}
+.progress-bar .fill{height:100%;border-radius:4px;transition:width .4s}
+
+/* CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:160px;padding:0 2px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:30px}
+.bar-col .bar-wrap{display:flex;gap:2px;align-items:flex-end;height:145px}
+.bar-col .bar{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.bar-col .bar.rev{background:#3949ab}
+.bar-col .bar.comm{background:#43a047}
+.bar-col .blabel{font-size:10px;color:#aaa;text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* MISC */
+.empty-state{text-align:center;padding:28px;color:#bbb;font-size:13px}
+.scroll-x{overflow-x:auto}
+.tip-card{border-left:3px solid #c5cae9;padding:9px 13px;margin-bottom:8px;background:#fafaf7;border-radius:0 10px 10px 0}
+.tip-card .tt{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:2px}
+.tip-card .tb{font-size:12px;color:#666;line-height:1.6}
+.fr{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.fr label{font-size:12px;color:#888;font-weight:500}
+.fr select{border:1px solid #ddd;border-radius:8px;padding:6px 9px;font-size:12px;background:#fff;color:#1a1a1a;outline:none}
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.ok{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.toast.err{background:#ffebee;color:#c62828;border:1px solid #ef9a9a}
+.info-box{background:#e8eaf6;border-radius:10px;padding:12px 15px;font-size:13px;color:#3949ab;margin-bottom:14px;line-height:1.6}
+.section-note{font-size:11px;color:#aaa;margin-top:6px}
+@media(max-width:600px){.header{padding:10px 12px}.main{padding:14px 10px}.f{min-width:80px}.met .mv{font-size:17px}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="logo">SalesTracker</div>
+    <div class="tagline">Weekly sales &amp; commission management</div>
+
+    <div class="login-mode-tabs">
+      <button class="lmt active" onclick="setMode('staff')">Staff Login</button>
+      <button class="lmt" onclick="setMode('manager')">Manager Login</button>
+    </div>
+
+    <div id="login-err" class="login-err"></div>
+
+    <!-- Staff login -->
+    <div id="staff-login-form">
+      <div class="lf"><label>Your Name</label>
+        <select id="l-name"><option value="">— select your name —</option></select>
+      </div>
+      <div class="lf"><label>Team Password</label>
+        <input type="password" id="l-team-pw" placeholder="Enter team password"/>
+      </div>
+    </div>
+
+    <!-- Manager login -->
+    <div id="manager-login-form" style="display:none">
+      <div class="lf"><label>Manager Password</label>
+        <input type="password" id="l-mgr-pw" placeholder="Enter manager password"/>
+      </div>
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+
+    <p style="font-size:11px;color:#bbb;margin-top:14px;text-align:center">
+      Default manager password: <strong>admin123</strong> &nbsp;·&nbsp; Default team password: <strong>team123</strong><br>
+      Change both in Manager → Settings
+    </p>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-left">
+      <h1>SalesTracker</h1>
+      <div class="who" id="who-label"></div>
+    </div>
+    <div class="header-right">
+      <div class="role-badge" id="role-badge"></div>
+      <div class="tabs" id="nav-tabs"></div>
+      <button class="logout-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="main" id="main-content"></div>
+</div>
+
+<!-- MODALS -->
+<div id="em" class="overlay">
+  <div class="modal">
+    <h3>Edit Salesperson</h3>
+    <div class="f" style="margin-bottom:8px"><label>Name</label><input id="en"/></div>
+    <div class="f" style="margin-bottom:8px"><label>Role</label><input id="er"/></div>
+    <div class="f" style="margin-bottom:8px"><label>Weekly Target (units)</label><input type="number" id="et" min="1"/></div>
+    <div class="f" style="margin-bottom:14px"><label>Phone</label><input id="eph"/></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" onclick="saveES()">Save</button>
+      <button class="btn" onclick="cm('em')">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="esm" class="overlay">
+  <div class="modal">
+    <h3>Edit Sale Record</h3>
+    <div class="f" style="margin-bottom:8px"><label>Units Sold</label><input type="number" id="esu" min="1"/></div>
+    <div class="f" style="margin-bottom:14px"><label>Unit Price (GH₵)</label><input type="number" id="esp" step="0.01" min="0"/></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" onclick="saveSE()">Save</button>
+      <button class="btn" onclick="cm('esm')">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="setm" class="overlay">
+  <div class="modal">
+    <h3>Change Passwords</h3>
+    <p style="font-size:12px;color:#888;margin-bottom:14px">Leave a field blank to keep the current password.</p>
+    <div class="f" style="margin-bottom:8px"><label>New Manager Password</label><input type="password" id="new-mgr-pw" placeholder="New manager password"/></div>
+    <div class="f" style="margin-bottom:14px"><label>New Team Password (staff login)</label><input type="password" id="new-team-pw" placeholder="New team password"/></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" onclick="savePws()">Save Passwords</button>
+      <button class="btn" onclick="cm('setm')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="_toast"></div>
+
+<script>
+// ═══ DATA STORE ═══
+let cfg={mgrPw:'admin123',teamPw:'team123'};
+let staff=[];
+let sales=[];
+let session={role:null,name:null};
+let esi=-1,esri=-1;
+
+function load(){
+  try{cfg=JSON.parse(localStorage.getItem('st_cfg')||JSON.stringify(cfg));}catch(e){}
+  try{staff=JSON.parse(localStorage.getItem('st_staff')||'[]');}catch(e){}
+  try{sales=JSON.parse(localStorage.getItem('st_sales')||'[]');}catch(e){}
+}
+function save(){
+  try{
+    localStorage.setItem('st_cfg',JSON.stringify(cfg));
+    localStorage.setItem('st_staff',JSON.stringify(staff));
+    localStorage.setItem('st_sales',JSON.stringify(sales));
+  }catch(e){}
+}
+load();
+
+// ═══ UTILS ═══
+function toast(m,t){
+  const el=document.getElementById('_toast');
+  el.className='toast '+(t==='err'?'err':'ok');
+  el.textContent=m;el.style.opacity='1';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity='0',2400);
+}
+function cm(id){document.getElementById(id).classList.remove('on');}
+function ini(n){return n.trim().split(/\s+/).slice(0,2).map(w=>w[0]?.toUpperCase()||'').join('');}
+const bgPalette=['#e8eaf6','#e3f2fd','#e8f5e9','#fce4ec','#fff8e1','#f3e5f5','#e0f2f1','#fbe9e7'];
+const fgPalette=['#3949ab','#1565c0','#2e7d32','#ad1457','#f57f17','#6a1b9a','#00695c','#bf360c'];
+function avCol(name){let h=0;for(let c of name)h=(h+c.charCodeAt(0))%bgPalette.length;return{bg:bgPalette[h],fg:fgPalette[h]};}
+function gwm(ds){
+  const d=new Date(ds);const dy=d.getDay();
+  const diff=d.getDate()-dy+(dy===0?-6:1);
+  return new Date(d.setDate(diff)).toISOString().split('T')[0];
+}
+function today(){return new Date().toISOString().split('T')[0];}
+function fmt(n){return 'GH₵ '+parseFloat(n).toFixed(2);}
+
+// ═══ LOGIN ═══
+let loginMode='staff';
+function setMode(m){
+  loginMode=m;
+  document.querySelectorAll('.lmt').forEach((b,i)=>b.classList.toggle('active',['staff','manager'][i]===m));
+  document.getElementById('staff-login-form').style.display=m==='staff'?'block':'none';
+  document.getElementById('manager-login-form').style.display=m==='manager'?'block':'none';
+  document.getElementById('login-err').style.display='none';
+  populateNameSelect();
+}
+function populateNameSelect(){
+  const sel=document.getElementById('l-name');
+  sel.innerHTML='<option value="">— select your name —</option>';
+  staff.forEach(s=>{const o=document.createElement('option');o.value=s.name;o.textContent=s.name;sel.appendChild(o);});
+}
+function showErr(m){const el=document.getElementById('login-err');el.textContent=m;el.style.display='block';}
+function doLogin(){
+  document.getElementById('login-err').style.display='none';
+  if(loginMode==='manager'){
+    const pw=document.getElementById('l-mgr-pw').value;
+    if(pw!==cfg.mgrPw)return showErr('Incorrect manager password.');
+    session={role:'manager',name:'Manager'};
+    startApp();
+  } else {
+    const name=document.getElementById('l-name').value;
+    const pw=document.getElementById('l-team-pw').value;
+    if(!name)return showErr('Please select your name.');
+    if(pw!==cfg.teamPw)return showErr('Incorrect team password.');
+    session={role:'staff',name};
+    startApp();
+  }
+}
+['l-team-pw','l-mgr-pw'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+
+// ═══ APP START ═══
+function startApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('on');
+  document.getElementById('who-label').textContent=session.role==='manager'?'Full access — all records visible':'Logged in as '+session.name;
+  document.getElementById('role-badge').textContent=session.role==='manager'?'Manager':'Staff';
+  document.getElementById('role-badge').className='role-badge '+(session.role==='manager'?'manager':'staff');
+  buildNav();
+}
+function logout(){
+  session={role:null,name:null};
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('l-team-pw').value='';
+  document.getElementById('l-mgr-pw').value='';
+  document.getElementById('l-name').value='';
+  populateNameSelect();
+}
+function buildNav(){
+  const tabs=session.role==='manager'
+    ?[['staff','Staff'],['log','Log Sales'],['reports','Reports'],['dash','Dashboard'],['settings','Settings']]
+    :[['my-sales','My Sales'],['leaderboard','Leaderboard']];
+  const nav=document.getElementById('nav-tabs');
+  nav.innerHTML=tabs.map(([id,label],i)=>`<button class="tab${i===0?' active':''}" onclick="go('${id}')">${label}</button>`).join('');
+  go(tabs[0][0]);
+}
+function go(tab){
+  document.querySelectorAll('#nav-tabs .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().replace(/\s/g,'-')===tab||b.getAttribute('onclick')===`go('${tab}')`));
+  const mc=document.getElementById('main-content');
+  mc.innerHTML='';
+  const fn={
+    'staff':renderStaffTab,
+    'log':renderLogTab,
+    'reports':renderReportsTab,
+    'dash':renderDashTab,
+    'settings':renderSettingsTab,
+    'my-sales':renderMySalesTab,
+    'leaderboard':renderLeaderboardTab,
+  }[tab];
+  if(fn)fn();
+}
+
+// ═══════════════════════════
+// MANAGER TABS
+// ═══════════════════════════
+
+// ── STAFF TAB ──
+function renderStaffTab(){
+  const mc=document.getElementById('main-content');
+  mc.innerHTML=`
+  <div class="card">
+    <div class="card-title">Add Salesperson</div>
+    <div class="row">
+      <div class="f"><label>Full Name</label><input id="sn" placeholder="e.g. Kofi Mensah"/></div>
+      <div class="f"><label>Role (optional)</label><input id="sr" placeholder="Sales Rep"/></div>
+      <div class="f" style="max-width:130px"><label>Weekly Target</label><input type="number" id="st" placeholder="10" min="1"/></div>
+      <div class="f" style="max-width:130px"><label>Phone</label><input id="sph" placeholder="024 XXX XXXX"/></div>
+      <button class="btn primary" onclick="addS()">Add</button>
+    </div>
+    <p class="section-note">Staff will log in using their name + the team password.</p>
+  </div>
+  <div id="sl"></div>
+  <div id="se" class="empty-state">No salespeople yet. Add your first one above.</div>`;
+  rStaff();
+}
+function rStaff(){
+  const se=document.getElementById('se');
+  const sl=document.getElementById('sl');
+  if(!se||!sl)return;
+  se.style.display=staff.length?'none':'block';
+  sl.innerHTML=staff.map((s,i)=>{
+    const c=avCol(s.name);
+    return `<div class="si">
+      <div class="av" style="background:${c.bg};color:${c.fg}">${ini(s.name)}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">${s.name}</div>
+        <div style="font-size:12px;color:#888">${s.role||'Salesperson'}${s.target?' · Target: '+s.target+' units/wk':''}${s.phone?' · '+s.phone:''}</div>
+      </div>
+      <button class="btn amber" style="padding:4px 10px;font-size:12px" onclick="oES(${i})">Edit</button>
+      <button class="btn red" style="padding:4px 10px;font-size:12px" onclick="rmS(${i})">Remove</button>
+    </div>`;}).join('');
+}
+function addS(){
+  const n=document.getElementById('sn').value.trim();
+  if(!n)return toast('Enter a name.','err');
+  if(staff.find(s=>s.name.toLowerCase()===n.toLowerCase()))return toast('Already exists.','err');
+  staff.push({name:n,role:document.getElementById('sr').value.trim(),target:parseInt(document.getElementById('st').value)||0,phone:document.getElementById('sph').value.trim(),id:'s'+Date.now()});
+  ['sn','sr','sph'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('st').value='';
+  save();rStaff();toast('Added '+n);
+}
+function rmS(i){
+  if(!confirm('Remove '+staff[i].name+'? Their sales records will be kept.'))return;
+  const n=staff[i].name;staff.splice(i,1);save();rStaff();toast('Removed '+n);
+}
+function oES(i){
+  esi=i;
+  document.getElementById('en').value=staff[i].name;
+  document.getElementById('er').value=staff[i].role||'';
+  document.getElementById('et').value=staff[i].target||'';
+  document.getElementById('eph').value=staff[i].phone||'';
+  document.getElementById('em').classList.add('on');
+}
+function saveES(){
+  const n=document.getElementById('en').value.trim();
+  if(!n)return toast('Name required.','err');
+  staff[esi].name=n;staff[esi].role=document.getElementById('er').value.trim();
+  staff[esi].target=parseInt(document.getElementById('et').value)||0;
+  staff[esi].phone=document.getElementById('eph').value.trim();
+  save();
+  if(document.getElementById('sl'))rStaff();
+  cm('em');toast('Updated');
+}
+
+// ── LOG SALES TAB ──
+function renderLogTab(){
+  const mc=document.getElementById('main-content');
+  mc.innerHTML=`
+  <div class="card">
+    <div class="card-title">Record Weekly Sales</div>
+    <div class="row">
+      <div class="f"><label>Salesperson</label><select id="lp"><option value="">— select —</option></select></div>
+      <div class="f" style="max-width:148px"><label>Week (any day)</label><input type="date" id="lw" value="${today()}"/></div>
+      <div class="f" style="max-width:100px"><label>Units Sold</label><input type="number" id="lu" min="1" placeholder="0"/></div>
+      <div class="f" style="max-width:130px"><label>Unit Price (GH₵)</label><input type="number" id="lpr" min="0" step="0.01" placeholder="0.00"/></div>
+      <button class="btn primary" onclick="logS()">Save</button>
+    </div>
+    <p class="section-note">Commission: 10% for 1–5 units · 15% for 6+ units</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div class="card-title" style="margin:0">All Records</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <select id="lf" onchange="rLT()" style="border:1px solid #ddd;border-radius:8px;padding:5px 9px;font-size:12px;background:#fff;outline:none"><option value="">All Staff</option></select>
+        <button class="btn green" onclick="exportCSV()">&#8595; Export CSV</button>
+      </div>
+    </div>
+    <div class="scroll-x">
+      <table style="min-width:560px">
+        <thead><tr><th>Person</th><th>Week</th><th>Units</th><th>Revenue</th><th>Rate</th><th>Commission</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="lb"></tbody>
+      </table>
+    </div>
+    <div id="le" class="empty-state" style="display:none">No records yet.</div>
+  </div>`;
+  pSel('lp');pSel2('lf','All Staff');rLT();
+}
+function pSel(id){
+  const sel=document.getElementById(id);if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— select —</option>';
+  staff.forEach(s=>{const o=document.createElement('option');o.value=s.name;o.textContent=s.name;sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+function pSel2(id,def){
+  const sel=document.getElementById(id);if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML=`<option value="">${def}</option>`;
+  staff.forEach(s=>{const o=document.createElement('option');o.value=s.name;o.textContent=s.name;sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+function logS(){
+  const p=document.getElementById('lp').value;
+  const wr=document.getElementById('lw').value;
+  const u=parseInt(document.getElementById('lu').value)||0;
+  const pr=parseFloat(document.getElementById('lpr').value)||0;
+  if(!p)return toast('Select a salesperson.','err');
+  if(!wr)return toast('Pick a week.','err');
+  if(u<1)return toast('Units must be at least 1.','err');
+  if(pr<=0)return toast('Enter a price.','err');
+  const w=gwm(wr);
+  const rev=parseFloat((u*pr).toFixed(2));
+  const rate=u<=5?0.10:0.15;
+  const comm=parseFloat((rev*rate).toFixed(2));
+  sales.push({id:'r'+Date.now(),person:p,week:w,units:u,price:pr,revenue:rev,rate,commission:comm,status:'unpaid'});
+  save();rLT();toast('Sale recorded!');
+  document.getElementById('lu').value='';document.getElementById('lpr').value='';
+}
+function rLT(){
+  const pf=document.getElementById('lf')?.value||'';
+  const data=sales.filter(s=>!pf||s.person===pf).slice().reverse();
+  const le=document.getElementById('le');
+  const lb=document.getElementById('lb');
+  if(!lb)return;
+  le.style.display=data.length?'none':'block';
+  lb.innerHTML=data.map(r=>{
+    const idx=sales.findIndex(s=>s.id===r.id);
+    return `<tr>
+      <td title="${r.person}">${r.person}</td><td>${r.week}</td><td>${r.units}</td>
+      <td>${fmt(r.revenue)}</td>
+      <td><span class="badge ${r.rate===0.15?'hi':'lo'}">${(r.rate*100).toFixed(0)}%</span></td>
+      <td style="color:#2e7d32;font-weight:700">${fmt(r.commission)}</td>
+      <td><span class="badge ${r.status==='paid'?'paid':'unpaid'}">${r.status}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn" style="font-size:11px;padding:3px 8px" onclick="oESale(${idx})">Edit</button>
+        <button class="btn red" style="font-size:11px;padding:3px 8px;margin-left:3px" onclick="delR(${idx})">Del</button>
+      </td>
+    </tr>`;}).join('');
+}
+function oESale(i){
+  esri=i;
+  document.getElementById('esu').value=sales[i].units;
+  document.getElementById('esp').value=sales[i].price;
+  document.getElementById('esm').classList.add('on');
+}
+function saveSE(){
+  const u=parseInt(document.getElementById('esu').value)||0;
+  const p=parseFloat(document.getElementById('esp').value)||0;
+  if(u<1||p<=0)return toast('Check values.','err');
+  const r=sales[esri];r.units=u;r.price=p;
+  r.revenue=parseFloat((u*p).toFixed(2));r.rate=u<=5?0.10:0.15;
+  r.commission=parseFloat((r.revenue*r.rate).toFixed(2));
+  save();rLT();cm('esm');toast('Updated');
+}
+function delR(i){
+  if(!confirm('Delete this record permanently?'))return;
+  sales.splice(i,1);save();rLT();toast('Deleted');
+}
+function exportCSV(){
+  const pf=document.getElementById('lf')?.value||'';
+  const data=sales.filter(s=>!pf||s.person===pf);
+  dlCSV([['Person','Week','Units','Unit Price','Revenue','Rate','Commission','Status'],
+    ...data.map(r=>[r.person,r.week,r.units,r.price.toFixed(2),r.revenue.toFixed(2),(r.rate*100)+'%',r.commission.toFixed(2),r.status])],
+    'sales_records.csv');
+}
+
+// ── REPORTS TAB ──
+function renderReportsTab(){
+  const mc=document.getElementById('main-content');
+  mc.innerHTML=`
+  <div class="card" style="padding:12px 16px">
+    <div class="fr" style="margin:0">
+      <label>Person:</label><select id="rp" onchange="rRep()"><option value="">All Staff</option></select>
+      <label>Week:</label><select id="rw" onchange="rRep()"><option value="">All Weeks</option></select>
+      <label>Status:</label>
+      <select id="rs" onchange="rRep()"><option value="">All</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select>
+      <button class="btn green" onclick="maPaid()">Mark All Paid</button>
+      <button class="btn green" onclick="exportRep()">&#8595; CSV</button>
+    </div>
+  </div>
+  <div class="mets" id="rm"></div>
+  <div class="card">
+    <div class="scroll-x">
+      <table style="min-width:500px">
+        <thead><tr><th>Person</th><th>Week</th><th>Units</th><th>Revenue</th><th>Rate</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="rb"></tbody>
+      </table>
+    </div>
+    <div id="re" class="empty-state" style="display:none">No matching records.</div>
+  </div>`;
+  pRF();rRep();
+}
+function pRF(){
+  pSel2('rp','All Staff');
+  const rw=document.getElementById('rw');if(!rw)return;
+  const wc=rw.value;
+  const weeks=[...new Set(sales.map(s=>s.week))].sort().reverse();
+  rw.innerHTML='<option value="">All Weeks</option>';
+  weeks.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=w;rw.appendChild(o);});
+  if(wc)rw.value=wc;
+}
+function gFS(){
+  const pf=document.getElementById('rp')?.value||'';
+  const wf=document.getElementById('rw')?.value||'';
+  const sf=document.getElementById('rs')?.value||'';
+  return sales.filter(s=>(!pf||s.person===pf)&&(!wf||s.week===wf)&&(!sf||s.status===sf)).slice().reverse();
+}
+function rRep(){
+  const data=gFS();
+  const tu=data.reduce((a,r)=>a+r.units,0);
+  const tv=data.reduce((a,r)=>a+r.revenue,0);
+  const tc=data.reduce((a,r)=>a+r.commission,0);
+  const uc=data.filter(r=>r.status==='unpaid').reduce((a,r)=>a+r.commission,0);
+  document.getElementById('rm').innerHTML=`
+    <div class="met"><div class="ml">Records</div><div class="mv">${data.length}</div></div>
+    <div class="met"><div class="ml">Units Sold</div><div class="mv">${tu}</div></div>
+    <div class="met"><div class="ml">Total Revenue</div><div class="mv" style="font-size:14px">${fmt(tv)}</div></div>
+    <div class="met"><div class="ml">Commission Due</div><div class="mv" style="font-size:14px;color:#2e7d32">${fmt(tc)}</div></div>
+    <div class="met"><div class="ml">Unpaid</div><div class="mv" style="font-size:14px;color:#e65100">${fmt(uc)}</div></div>`;
+  const rb=document.getElementById('rb');
+  document.getElementById('re').style.display=data.length?'none':'block';
+  rb.innerHTML=data.map(r=>`<tr>
+    <td title="${r.person}">${r.person}</td><td>${r.week}</td><td>${r.units}</td>
+    <td>${fmt(r.revenue)}</td>
+    <td><span class="badge ${r.rate===0.15?'hi':'lo'}">${(r.rate*100).toFixed(0)}%</span></td>
+    <td style="color:#2e7d32;font-weight:700">${fmt(r.commission)}</td>
+    <td><span class="badge ${r.status==='paid'?'paid':'unpaid'}">${r.status}</span></td>
+    <td><button class="btn ${r.status==='paid'?'amber':'green'}" style="font-size:11px;padding:3px 9px" onclick="tPaid('${r.id}')">${r.status==='paid'?'Unmark':'Mark Paid'}</button></td>
+  </tr>`).join('');
+}
+function tPaid(id){
+  const r=sales.find(s=>s.id===id);if(!r)return;
+  r.status=r.status==='paid'?'unpaid':'paid';save();rRep();
+}
+function maPaid(){
+  gFS().forEach(r=>{const s=sales.find(x=>x.id===r.id);if(s)s.status='paid';});
+  save();rRep();toast('All marked as paid');
+}
+function exportRep(){
+  dlCSV([['Person','Week','Units','Revenue','Rate','Commission','Status'],
+    ...gFS().map(r=>[r.person,r.week,r.units,r.revenue.toFixed(2),(r.rate*100)+'%',r.commission.toFixed(2),r.status])],
+    'commission_report.csv');
+}
+function dlCSV(rows,fn){
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=fn;a.click();toast('CSV downloaded');
+}
+
+// ── DASHBOARD TAB ──
+function renderDashTab(){
+  const mc=document.getElementById('main-content');
+  const tw=gwm(today());
+  const allU=sales.reduce((a,r)=>a+r.units,0);
+  const allRev=sales.reduce((a,r)=>a+r.revenue,0);
+  const allComm=sales.reduce((a,r)=>a+r.commission,0);
+  const unpaid=sales.filter(r=>r.status==='unpaid').reduce((a,r)=>a+r.commission,0);
+  mc.innerHTML=`
+  <div class="mets">
+    <div class="met"><div class="ml">Total Staff</div><div class="mv">${staff.length}</div></div>
+    <div class="met"><div class="ml">All-Time Units</div><div class="mv">${allU}</div></div>
+    <div class="met"><div class="ml">All-Time Revenue</div><div class="mv" style="font-size:14px">${fmt(allRev)}</div></div>
+    <div class="met"><div class="ml">All-Time Commission</div><div class="mv" style="font-size:14px;color:#2e7d32">${fmt(allComm)}</div></div>
+    <div class="met"><div class="ml">Unpaid Commission</div><div class="mv" style="font-size:14px;color:#e65100">${fmt(unpaid)}</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">Top Performers (All Time)</div>
+      <div id="tp"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+        <div class="card-title" style="margin:0">Weekly Revenue vs Commission</div>
+        <select id="cp" onchange="rChart()" style="border:1px solid #ddd;border-radius:7px;padding:4px 8px;font-size:12px;background:#fff;outline:none"><option value="">All Staff</option></select>
+      </div>
+      <div class="bar-chart" id="bc"></div>
+      <div style="display:flex;gap:14px;margin-top:6px">
+        <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:#888"><div style="width:10px;height:10px;border-radius:2px;background:#3949ab"></div>Revenue</div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:#888"><div style="width:10px;height:10px;border-radius:2px;background:#43a047"></div>Commission</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Target vs Actual — This Week (${tw})</div>
+    <div id="tg"></div>
+  </div>`;
+  pSel2('cp','All Staff');rTP();rChart();rTG();
+}
+function rTP(){
+  const bp={};
+  sales.forEach(r=>{if(!bp[r.person])bp[r.person]={u:0,rev:0,c:0};bp[r.person].u+=r.units;bp[r.person].rev+=r.revenue;bp[r.person].c+=r.commission;});
+  const sorted=Object.entries(bp).sort((a,b)=>b[1].u-a[1].u);
+  const div=document.getElementById('tp');if(!div)return;
+  if(!sorted.length){div.innerHTML='<p class="empty-state">No data yet.</p>';return;}
+  div.innerHTML=sorted.map(([n,d],i)=>{
+    const c=avCol(n);
+    return `<div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #f0f0ea">
+      <div style="font-size:16px;font-weight:800;min-width:24px;color:${i===0?'#f9a825':i===1?'#9e9e9e':i===2?'#a1887f':'#ddd'}">${i+1}</div>
+      <div class="av" style="background:${c.bg};color:${c.fg};width:32px;height:32px;font-size:11px">${ini(n)}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700">${n}</div>
+      <div style="font-size:11px;color:#888">${d.u} units · ${fmt(d.rev)}</div></div>
+      <div style="font-size:13px;font-weight:700;color:#2e7d32">${fmt(d.c)}</div>
+    </div>`;}).join('');
+}
+function rChart(){
+  const pf=document.getElementById('cp')?.value||'';
+  const data=sales.filter(s=>!pf||s.person===pf);
+  const bw={};data.forEach(r=>{if(!bw[r.week])bw[r.week]={rev:0,c:0};bw[r.week].rev+=r.revenue;bw[r.week].c+=r.commission;});
+  const weeks=Object.keys(bw).sort().slice(-8);
+  const chart=document.getElementById('bc');if(!chart)return;
+  if(!weeks.length){chart.innerHTML='<p style="font-size:12px;color:#bbb;padding:.5rem">No data yet.</p>';return;}
+  const mx=Math.max(...weeks.map(w=>bw[w].rev));
+  chart.innerHTML=weeks.map(w=>{
+    const rh=mx>0?Math.round((bw[w].rev/mx)*140):2;
+    const ch=mx>0?Math.round((bw[w].c/mx)*140):2;
+    return `<div class="bar-col">
+      <div class="bar-wrap"><div class="bar rev" style="height:${rh}px"></div><div class="bar comm" style="height:${ch}px"></div></div>
+      <div class="blabel">${w.slice(5)}</div>
+    </div>`;}).join('');
+}
+function rTG(){
+  const tw=gwm(today());
+  const div=document.getElementById('tg');if(!div)return;
+  if(!staff.length){div.innerHTML='<p class="empty-state">No staff added.</p>';return;}
+  div.innerHTML=staff.map(s=>{
+    const a=sales.filter(r=>r.person===s.name&&r.week===tw).reduce((x,r)=>x+r.units,0);
+    const tgt=s.target||10;const pct=Math.min(100,Math.round((a/tgt)*100));
+    const col=pct>=100?'#43a047':pct>=60?'#1e88e5':'#fb8c00';
+    return `<div style="margin-bottom:11px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px;font-weight:600">${s.name}</span>
+        <span style="font-size:12px;color:#888">${a}/${tgt} units (${pct}%)</span>
+      </div>
+      <div class="progress-bar"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;}).join('');
+}
+
+// ── SETTINGS TAB ──
+function renderSettingsTab(){
+  const mc=document.getElementById('main-content');
+  mc.innerHTML=`
+  <div class="card">
+    <div class="card-title">Access & Passwords</div>
+    <p style="font-size:13px;color:#666;margin-bottom:14px;line-height:1.7">
+      <strong>Manager password</strong> — gives full access: all staff records, reports, adding/removing people, and settings.<br>
+      <strong>Team password</strong> — shared among all salespeople. Each person also selects their name at login to see only their own records.
+    </p>
+    <button class="btn primary" onclick="document.getElementById('setm').classList.add('on')">Change Passwords</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Commission Rules</div>
+    <table>
+      <thead><tr><th>Units Sold (Weekly)</th><th>Commission Rate</th><th>Example @ GH₵ 50/unit</th></tr></thead>
+      <tbody>
+        <tr><td>1 – 5 units</td><td><span class="badge lo">10%</span></td><td style="color:#2e7d32;font-weight:700">GH₵ 25.00</td></tr>
+        <tr><td>6 + units</td><td><span class="badge hi">15%</span></td><td style="color:#2e7d32;font-weight:700">GH₵ 75.00</td></tr>
+      </tbody>
+    </table>
+    <p class="section-note" style="margin-top:10px">Tip: Consider adding a 20% tier for 15+ units as your team grows.</p>
+  </div>`;
+}
+function savePws(){
+  const mp=document.getElementById('new-mgr-pw').value.trim();
+  const tp=document.getElementById('new-team-pw').value.trim();
+  if(mp)cfg.mgrPw=mp;
+  if(tp)cfg.teamPw=tp;
+  save();cm('setm');
+  document.getElementById('new-mgr-pw').value='';
+  document.getElementById('new-team-pw').value='';
+  toast('Passwords updated');
+}
+
+// ═══════════════════════════
+// STAFF TABS
+// ═══════════════════════════
+
+// ── MY SALES TAB ──
+function renderMySalesTab(){
+  const mc=document.getElementById('main-content');
+  const myS=sales.filter(r=>r.person===session.name).slice().reverse();
+  const tu=myS.reduce((a,r)=>a+r.units,0);
+  const tv=myS.reduce((a,r)=>a+r.revenue,0);
+  const tc=myS.reduce((a,r)=>a+r.commission,0);
+  const uc=myS.filter(r=>r.status==='unpaid').reduce((a,r)=>a+r.commission,0);
+  const me=staff.find(s=>s.name===session.name);
+  const tw=gwm(today());
+  const twUnits=myS.filter(r=>r.week===tw).reduce((a,r)=>a+r.units,0);
+  const tgt=me?.target||0;
+  const pct=tgt>0?Math.min(100,Math.round((twUnits/tgt)*100)):0;
+  const col=pct>=100?'#43a047':pct>=60?'#1e88e5':'#fb8c00';
+
+  mc.innerHTML=`
+  <div class="info-box">
+    Welcome back, <strong>${session.name}</strong>! Here are your personal sales records. Only you and the manager can see this information.
+  </div>
+  <div class="mets">
+    <div class="met"><div class="ml">Total Records</div><div class="mv">${myS.length}</div></div>
+    <div class="met"><div class="ml">Total Units</div><div class="mv">${tu}</div></div>
+    <div class="met"><div class="ml">Total Revenue</div><div class="mv" style="font-size:14px">${fmt(tv)}</div></div>
+    <div class="met"><div class="ml">Total Commission</div><div class="mv" style="font-size:14px;color:#2e7d32">${fmt(tc)}</div></div>
+    <div class="met"><div class="ml">Unpaid Commission</div><div class="mv" style="font-size:14px;color:#e65100">${fmt(uc)}</div></div>
+  </div>
+  ${tgt>0?`<div class="card">
+    <div class="card-title">This Week's Progress (${tw})</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:13px;font-weight:600">Units sold: ${twUnits} / ${tgt}</span>
+      <span style="font-size:13px;color:#888">${pct}% of target</span>
+    </div>
+    <div class="progress-bar" style="height:12px"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+    <p style="font-size:12px;color:#888;margin-top:8px">${pct>=100?'Target reached! Great work this week.':pct>=60?'Good progress — keep going!':'Push hard, you can reach your target!'}</p>
+  </div>`:''}
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px">My Sales History</div>
+    ${myS.length===0?'<p class="empty-state">No sales recorded yet.</p>':`
+    <div class="scroll-x">
+    <table style="min-width:420px">
+      <thead><tr><th>Week</th><th>Units</th><th>Revenue</th><th>Rate</th><th>My Commission</th><th>Status</th></tr></thead>
+      <tbody>
+        ${myS.map(r=>`<tr>
+          <td>${r.week}</td><td>${r.units}</td><td>${fmt(r.revenue)}</td>
+          <td><span class="badge ${r.rate===0.15?'hi':'lo'}">${(r.rate*100).toFixed(0)}%</span></td>
+          <td style="color:#2e7d32;font-weight:700">${fmt(r.commission)}</td>
+          <td><span class="badge ${r.status==='paid'?'paid':'unpaid'}">${r.status}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>`;
+}
+
+// ── LEADERBOARD TAB ──
+function renderLeaderboardTab(){
+  const mc=document.getElementById('main-content');
+  const bp={};
+  sales.forEach(r=>{
+    if(!bp[r.person])bp[r.person]={u:0};
+    bp[r.person].u+=r.units;
+  });
+  const sorted=Object.entries(bp).sort((a,b)=>b[1].u-a[1].u);
+  const maxU=sorted.length?sorted[0][1].u:1;
+  const tw=gwm(today());
+  const bpW={};
+  sales.filter(r=>r.week===tw).forEach(r=>{
+    if(!bpW[r.person])bpW[r.person]={u:0};
+    bpW[r.person].u+=r.units;
+  });
+  const sortedW=Object.entries(bpW).sort((a,b)=>b[1].u-a[1].u);
+  const maxUW=sortedW.length?sortedW[0][1].u:1;
+
+  mc.innerHTML=`
+  <div class="info-box">
+    This leaderboard shows <strong>units sold only</strong> — commission amounts are private and not visible here.
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+    <div class="card">
+      <div class="card-title">All-Time Rankings</div>
+      ${sorted.length===0?'<p class="empty-state">No data yet.</p>':sorted.map(([n,d],i)=>{
+        const rankCol=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+        const isMe=n===session.name;
+        const c=avCol(n);
+        return `<div class="lb-item">
+          <div class="lb-rank ${rankCol}">${i+1}</div>
+          <div class="av" style="background:${c.bg};color:${c.fg};width:32px;height:32px;font-size:11px">${ini(n)}</div>
+          <div class="lb-bar-wrap">
+            <div class="lb-name">${n}${isMe?'<span class="you-tag">YOU</span>':''}</div>
+            <div class="lb-bar"><div class="lb-fill" style="width:${Math.round((d.u/maxU)*100)}%"></div></div>
+          </div>
+          <div class="lb-units">${d.u} units</div>
+        </div>`;}).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">This Week — ${tw}</div>
+      ${sortedW.length===0?'<p class="empty-state">No sales logged this week yet.</p>':sortedW.map(([n,d],i)=>{
+        const rankCol=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+        const isMe=n===session.name;
+        const c=avCol(n);
+        return `<div class="lb-item">
+          <div class="lb-rank ${rankCol}">${i+1}</div>
+          <div class="av" style="background:${c.bg};color:${c.fg};width:32px;height:32px;font-size:11px">${ini(n)}</div>
+          <div class="lb-bar-wrap">
+            <div class="lb-name">${n}${isMe?'<span class="you-tag">YOU</span>':''}</div>
+            <div class="lb-bar"><div class="lb-fill" style="width:${Math.round((d.u/maxUW)*100)}%"></div></div>
+          </div>
+          <div class="lb-units">${d.u} units</div>
+        </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+// ── INIT ──
+populateNameSelect();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('.overlay.on').forEach(el=>el.classList.remove('on'));
+});
+</script>
+</body>
+</html>
